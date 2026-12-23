@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 export const states: Record<string, string> = {
   pending: "Needs review",
@@ -12,7 +12,7 @@ export const states: Record<string, string> = {
 export const cap = (str: string) => str.charAt(0).toUpperCase() + str.slice(1);
 export function Avatar({ name, id }: { name: string; id: number }) {
   return (
-    <span className={"avatar tone" + (id % 8)}>
+    <span aria-hidden="true" className={"avatar tone" + (id % 8)}>
       {name
         .split(" ")
         .map((x) => x[0])
@@ -30,8 +30,10 @@ export function Modal({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    ref.current?.showModal();
+  useLayoutEffect(() => {
+    const dialog = ref.current!;
+    dialog.showModal();
+    return () => dialog.close();
   }, []);
   return (
     <dialog ref={ref} onCancel={close} aria-label={title}>

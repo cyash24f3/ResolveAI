@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import {
   X,
-  Inbox,
   ChevronDown,
   SlidersHorizontal,
   Search,
@@ -9,42 +8,51 @@ import {
   Anchor,
   Upload,
   CircleCheck,
+  CircleHelp,
+  Clock3,
+  Ban,
+  CircleSlash,
+  CheckCheck,
+  Inbox,
+  UserRound,
 } from "lucide-react";
 import { type User, type Summary } from "./api";
 import { Avatar, states, cap } from "./shared";
+
 export function Topbar({
   user,
   switchTo,
   upload,
+  guide,
+  privacy,
 }: {
   user: User;
   switchTo: (id: string) => void;
   upload: () => void;
+  guide: () => void;
+  privacy: () => void;
 }) {
   return (
     <header>
       <div className="brand">
-        <svg
-          width="34"
-          height="34"
-          viewBox="0 0 34 34"
-          fill="none"
-          aria-hidden="true"
-        >
-          <rect width="34" height="34" rx="10" fill="#5046ed" />
-          <path d="M8 9h18v6l-6 6h-6l-6 5V9Z" fill="white" />
+        <svg viewBox="0 0 36 36" aria-hidden="true" fill="currentColor">
+          <path d="M3 3h17a11.5 11.5 0 0 1 5 21.85L33 33h-9L13 22h-2l-8-8z" />
+          <path d="M3 18l8 8v7H3z" />
           <path
-            d="m12 15 3 3 7-7"
-            stroke="#5046ed"
-            strokeWidth="2.3"
-            strokeLinecap="round"
+            d="m3 12 8 8 11-11"
+            fill="none"
+            stroke="var(--paper)"
+            strokeWidth="3.7"
             strokeLinejoin="round"
+            strokeLinecap="round"
           />
         </svg>
-        ResolveAI
+        <span>
+          Resolve<span>AI</span>
+        </span>
       </div>
-      <div className="divide" />
-      <label className="workspace select">
+      <span className="divider" />
+      <label className="workspace select" title="Switch policy workspace">
         {user.workspace === "cedar" ? <Trees /> : <Anchor />}
         {cap(user.workspace)}
         <ChevronDown />
@@ -59,23 +67,33 @@ export function Topbar({
       </label>
       <span className="spacer" />
       {!user.public && user.role === "reviewer" && (
-        <button className="import" onClick={upload} aria-label="Import policy">
-          <Upload /> <span>Import policy</span>
+        <button onClick={upload} aria-label="Import policy">
+          <Upload />
+          <span className="wide">Import policy</span>
         </button>
       )}
-      <span className="local">
-        <i />
-        {user.public ? "Server demo" : "Local demo"}
-      </span>
-      <div className="divide" />
+      <button onClick={guide} aria-label="Review guide" className="guide">
+        <CircleHelp />
+        <span className="wide">Review guide</span>
+      </button>
+      <span className="divider wide" />
       {user.public ? (
-        <span className="guestName">Guest reviewer</span>
+        <button
+          className="profile"
+          onClick={privacy}
+          aria-label="Guest reviewer, session and privacy"
+        >
+          <span className="avatar">
+            <UserRound />
+          </span>
+          <span className="wide">Guest reviewer</span>
+          <ChevronDown className="wide" />
+        </button>
       ) : (
         <label className="profile select">
-          <Avatar name={user.name} id={5} />
-          <span>
-            {user.name}
-            <small>{cap(user.role)}</small>
+          <Avatar name={user.name} id={9} />
+          <span className="wide">
+            {user.name} · {cap(user.role)}
           </span>
           <ChevronDown />
           <select
@@ -91,61 +109,81 @@ export function Topbar({
     </header>
   );
 }
+
 export function Queue({
   tickets,
   tid,
   choose,
+  seen,
+  readAll,
+  query,
+  setQuery,
+  filter,
+  setFilter,
 }: {
   tickets: Summary[];
   tid: number;
   choose: (id: number) => void;
+  seen: Set<number>;
+  readAll: () => void;
+  query: string;
+  setQuery: (value: string) => void;
+  filter: string;
+  setFilter: (value: string) => void;
 }) {
-  const [q, setQuery] = useState(""),
-    [filter, setFilter] = useState("all");
   const search = useRef<HTMLInputElement>(null);
+  const [focus, setFocus] = useState(false);
   useEffect(() => {
-    function focus(e: KeyboardEvent) {
+    function focusSearch(e: KeyboardEvent) {
       if (
         e.key === "/" &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey &&
         !document.querySelector("dialog") &&
         !["INPUT", "TEXTAREA", "SELECT"].includes(
           (e.target as HTMLElement)?.tagName,
-        )
+        ) &&
+        search.current?.offsetWidth
       ) {
         e.preventDefault();
-        search.current?.focus();
+        search.current.focus();
       }
     }
-    window.addEventListener("keydown", focus);
-    return () => window.removeEventListener("keydown", focus);
+    window.addEventListener("keydown", focusSearch);
+    return () => window.removeEventListener("keydown", focusSearch);
   }, []);
-  const visible = tickets.filter(
-    (t) =>
-      (filter === "all" || (t.status || "open") === filter) &&
-      [t.customer, t.subject, t.preview, t.id]
-        .join(" ")
-        .toLowerCase()
-        .includes(q.toLowerCase()),
-  );
+  const showUnread = tickets.some((t) => !t.status && !seen.has(t.id));
   return (
-    <aside className="queue">
+    <aside className="queue" aria-label="Support inbox">
       <div className="tools">
-        <div className="row">
-          <Inbox className="accent" />
-          <h2>Inbox</h2>
-          <b className="count">{visible.length}</b>
+        <div className="row paneTitle">
+          <Inbox />
+          <h2 tabIndex={-1}>Inbox</h2>
+          <span className="count" aria-live="polite">
+            {tickets.length}
+          </span>
           <span className="spacer" />
-          <label className="select icon" title="Filter tickets">
+          <label className="select filter" title="Filter tickets">
             <SlidersHorizontal />
+            {filter === "all"
+              ? "All tickets"
+              : filter === "unread"
+                ? "Unread"
+                : filter === "abstained"
+                  ? "Withheld"
+                  : states[filter]}
+            <ChevronDown />
             <select
               aria-label="Filter tickets"
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
             >
               <option value="all">All tickets</option>
+              <option value="unread">Unread</option>
               {["open", "pending", "approved", "rejected", "abstained"].map(
                 (s) => (
-                  <option value={s} key={s}>
+                  <option key={s} value={s}>
                     {states[s]}
                   </option>
                 ),
@@ -153,57 +191,93 @@ export function Queue({
             </select>
           </label>
         </div>
-        <div className="search">
-          <Search />
-          <input
-            ref={search}
-            aria-label="Search tickets"
-            placeholder="Search tickets"
-            value={q}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-          {q ? (
-            <button onClick={() => setQuery("")} aria-label="Clear search">
-              <X />
-            </button>
-          ) : (
-            <kbd>/</kbd>
-          )}
-        </div>
-        {filter !== "all" && (
-          <button className="pill" onClick={() => setFilter("all")}>
-            {states[filter]}
-            <X />
+        <div className="row find">
+          <div className="search">
+            <Search />
+            <input
+              ref={search}
+              aria-label="Search tickets"
+              placeholder="Search inbox"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") setQuery("");
+              }}
+              onFocus={() => setFocus(true)}
+              onBlur={() => setFocus(false)}
+            />
+            {query ? (
+              <button
+                onClick={() => {
+                  setQuery("");
+                  search.current?.focus();
+                }}
+                aria-label="Clear search"
+              >
+                <X />
+              </button>
+            ) : (
+              !focus && <kbd>/</kbd>
+            )}
+          </div>
+          <button
+            className="readAll"
+            disabled={!showUnread}
+            title="Mark visible tickets as read"
+            aria-label="Mark visible tickets as read"
+            onClick={readAll}
+          >
+            <CheckCheck />
           </button>
-        )}
+        </div>
       </div>
       <nav aria-label="Tickets">
-        {visible.map((t) => (
-          <button
-            key={t.id}
-            className={"ticket " + (t.id === tid ? "active" : "")}
-            aria-current={t.id === tid}
-            onClick={() => choose(t.id)}
-          >
-            <Avatar name={t.customer} id={t.id} />
-            <span className="summary">
-              <span className="between">
-                <strong>{t.customer}</strong>
-                <small>{t.received}</small>
+        {tickets.map((t) => {
+          const unread = !t.status && !seen.has(t.id);
+          return (
+            <button
+              key={t.id}
+              className={
+                "ticket" +
+                (t.id === tid ? " active" : "") +
+                (unread ? " unread" : "")
+              }
+              aria-current={t.id === tid}
+              onClick={() => choose(t.id)}
+            >
+              <Avatar name={t.customer} id={t.id} />
+              <span className="summary">
+                <span className="between">
+                  <strong>{t.customer}</strong>
+                  <time>{t.received}</time>
+                </span>
+                <span className="subject">{t.subject}</span>
+                <span className="preview">{t.preview}</span>
               </span>
-              <span className="subject">{t.subject}</span>
-              <small>{t.preview}</small>
-            </span>
-            {t.status === "approved" ? (
-              <CircleCheck className="done" />
-            ) : (
-              !t.status && <i className="unread" />
-            )}
-          </button>
-        ))}
-        {!visible.length && (
+              <span
+                className="indicator"
+                role="img"
+                aria-label={unread ? "Unread" : states[t.status || "open"]}
+                title={unread ? "Unread" : states[t.status || "open"]}
+              >
+                {unread ? (
+                  <i />
+                ) : t.status === "approved" ? (
+                  <CircleCheck />
+                ) : t.status === "rejected" ? (
+                  <Ban />
+                ) : t.status === "abstained" ? (
+                  <CircleSlash />
+                ) : t.status === "pending" ? (
+                  <Clock3 />
+                ) : null}
+              </span>
+            </button>
+          );
+        })}
+        {!tickets.length && (
           <div className="empty">
-            No matching tickets.{" "}
+            No matching tickets.
             <button
               onClick={() => {
                 setQuery("");

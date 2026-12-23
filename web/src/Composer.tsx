@@ -3,7 +3,10 @@ import {
   X,
   Check,
   RotateCw,
-  Sparkles,
+  Feather,
+  ArrowLeftRight,
+  ArrowUpRight,
+  ShieldCheck,
   FileText,
   MessageSquarePlus,
   CircleAlert,
@@ -19,6 +22,7 @@ export function Composer({
   setMode,
   generate,
   open,
+  compare,
   commit,
 }: {
   draft: Draft | null;
@@ -27,6 +31,7 @@ export function Composer({
   setMode: (mode: Strategy) => void;
   generate: () => void;
   open: (s: Source) => void;
+  compare?: () => void;
   commit: (data: object, edit: boolean) => void;
 }) {
   const [text, setText] = useState(draft?.answer ?? ""),
@@ -40,10 +45,12 @@ export function Composer({
     <section className="composer">
       <div className="draftHead">
         <h3>
-          <Sparkles />
-          AI draft
+          <Feather />
+          {draft?.status === "abstained" ? "Reply withheld" : "Suggested reply"}
         </h3>
-        {draft && <span className="revision">v{draft.revision}</span>}
+        {draft && draft.revision > 1 && (
+          <span className="revision">v{draft.revision}</span>
+        )}
         <span className="spacer" />
         {user.generator_model ? (
           <label
@@ -61,13 +68,9 @@ export function Composer({
               <option value="validated">Validated LLM</option>
             </select>
           </label>
-        ) : (
-          <span className="modeTag" title="Exact policy quote">
-            Extractive
-          </span>
-        )}
+        ) : null}
         {draft && (
-          <button onClick={generate}>
+          <button className="regen" onClick={generate}>
             <RotateCw />
             Regenerate
           </button>
@@ -85,7 +88,7 @@ export function Composer({
         <div className="empty">
           <p>Find the relevant policy and draft a reply.</p>
           <button className="primary" onClick={generate}>
-            <Sparkles />
+            <Feather />
             Generate draft
           </button>
         </div>
@@ -111,12 +114,7 @@ export function Composer({
               value={text}
               maxLength={4000}
               onChange={(e) => setText(e.target.value)}
-              ref={(el) => {
-                if (el) {
-                  el.style.height = "auto";
-                  el.style.height = el.scrollHeight + "px";
-                }
-              }}
+              rows={3}
             />
             <div className="row citations">
               {draft.sources
@@ -124,10 +122,20 @@ export function Composer({
                 .map((s) => (
                   <button key={s.id} onClick={() => open(s)}>
                     <FileText />
-                    {s.title} <span>[{s.rank}]</span>
+                    {s.title} · v{s.version} <ArrowUpRight />
                   </button>
                 ))}
               <span className="spacer" />
+              {compare && (
+                <button
+                  className="compare"
+                  onClick={compare}
+                  title="Switch workspaces and open the matching sample ticket"
+                >
+                  <ArrowLeftRight />
+                  Compare in {user.workspace === "cedar" ? "Harbor" : "Cedar"}
+                </button>
+              )}
               {!user.public && editable && (
                 <small>
                   <Pencil />
@@ -148,8 +156,22 @@ export function Composer({
             />
           )}
           <div className="actions">
+            {user.public && (
+              <small className="safe">
+                <ShieldCheck />
+                No email sent
+              </small>
+            )}
             {!editable ? (
-              <strong>{states[draft.stale ? "stale" : draft.status]}</strong>
+              <strong tabIndex={-1} className={draft.status}>
+                {
+                  states[
+                    draft.stale && draft.status === "pending"
+                      ? "stale"
+                      : draft.status
+                  ]
+                }
+              </strong>
             ) : changed ? (
               <>
                 <button onClick={() => setText(draft.answer)}>
