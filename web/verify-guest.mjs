@@ -35,7 +35,7 @@ async function check(mobile) {
 
   assert.equal((await ctx.cookies()).length, 0);
   const page = await ctx.newPage();
-  page.setDefaultTimeout(10000);
+  page.setDefaultTimeout(30000);
   const errors = [],
     files = new Set();
   page.on("pageerror", (e) => errors.push(e.message));
@@ -62,7 +62,7 @@ async function check(mobile) {
     await click("Ask");
   }
   async function cite(ws, days) {
-    await answer.waitFor({ timeout: 90000 });
+    await answer.waitFor({ timeout: 300000 });
     const quote = await answer.innerText();
     assert(quote.includes(days + " days"), quote);
     await page.locator(".citations button").click();
@@ -78,7 +78,12 @@ async function check(mobile) {
   assert.equal(page.url(), url);
   if (url.startsWith("https:"))
     assert((await response.securityDetails())?.protocol.startsWith("TLS"));
-  await answer.waitFor({ timeout: 90000 });
+  await page
+    .locator('[data-testid="keyword-answer"],[data-testid="answer"]')
+    .first()
+    .waitFor();
+  console.log("First usable quote (ms)", Date.now() - t);
+  await answer.waitFor({ timeout: 300000 });
   console.log(
     mobile ? "Mobile" : "Desktop",
     "cold first result (ms)",
@@ -86,7 +91,7 @@ async function check(mobile) {
     (await response.securityDetails())?.protocol,
   );
   for (const f of [
-    "minilm.onnx",
+    "minilm.bin",
     "tokenizer.json",
     "index.json",
     "ort.wasm.bundle.min.mjs",
@@ -117,6 +122,7 @@ async function check(mobile) {
   await click("Approve");
   await see("Approved by guest");
   await page.reload({ waitUntil: "domcontentloaded" });
+  await answer.waitFor({ timeout: 300000 });
   await see("Approved by guest");
   await click("Review history");
   await see("Approved · cedar-returns · v1");
@@ -144,13 +150,22 @@ try {
   await desktop.see("Approved by guest");
   console.log("PASS separate guests and reset");
   const failure = await browser.newPage();
-  await failure.route("**/minilm.onnx", (r) => r.abort());
+  await failure.route("**/minilm.bin", (r) => r.abort());
   await failure.goto(url);
   await failure.getByText(/MiniLM could not load/).waitFor();
   assert.equal(await failure.getByTestId("answer").count(), 0);
-  await failure.unroute("**/minilm.onnx");
+  assert.match(
+    await failure.getByTestId("keyword-answer").innerText(),
+    /14 days/,
+  );
+  await failure.getByLabel("Workspace", { exact: true }).selectOption("harbor");
+  assert.match(
+    await failure.getByTestId("keyword-answer").innerText(),
+    /30 days/,
+  );
+  await failure.unroute("**/minilm.bin");
   await failure.getByRole("button", { name: "Retry" }).click();
-  await failure.getByTestId("answer").waitFor({ timeout: 90000 });
+  await failure.getByTestId("answer").waitFor({ timeout: 300000 });
   console.log("PASS blocked model and retry");
 } finally {
   await browser.close();

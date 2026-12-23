@@ -1,5 +1,6 @@
 """Export only deterministic fictional data from a new temporary seed."""
 
+import gzip
 import json
 import shutil
 import subprocess
@@ -54,7 +55,9 @@ tickets = [
     json.dumps({"passages": rows, "tickets": tickets}, ensure_ascii=False)
 )
 shutil.copyfile(model / "tokenizer.json", out / "tokenizer.json")
-shutil.copyfile(model / "onnx/model_quint8_avx2.onnx", out / "minilm.onnx")
+(out / "minilm.bin").write_bytes(
+    gzip.compress((model / "onnx/model_quint8_avx2.onnx").read_bytes(), mtime=0)
+)
 dist = Path("web/guest/node_modules/onnxruntime-web/dist")
 for file in ["ort.wasm.bundle.min.mjs", "ort-wasm-simd-threaded.wasm"]:
     shutil.copyfile(dist / file, out / file)

@@ -15,14 +15,13 @@ import {
   Cpu,
   ShieldCheck,
   Search,
-  LoaderCircle,
 } from "lucide-react";
 import { Queue } from "../src/Inbox";
 import { Avatar, Modal, states, cap } from "../src/shared";
 import "@fontsource-variable/inter/index.css";
 import "../src/style.css";
 import "./guest.css";
-import { rank, resource } from "./search";
+import { rank, resource, keyword } from "./search";
 
 const key = "resolveai.guest.v1";
 function read() {
@@ -41,13 +40,21 @@ function Guest({ tickets, passages }) {
   const [history, record] = useState(saved.history || []);
   const [pane, show] = useState("ticket"),
     [dialog, open] = useState(null);
-  const [result, display] = useState(null),
+  const [progress, update] = useState(0);
+  const [semantic, display] = useState(null),
     [error, fail] = useState(false),
     [temporary, warn] = useState(false);
   const ticket = tickets[idx],
     base = ws === "cedar" ? 1048 : 2048;
   const matches = history.filter((h) => h.ws === ws);
-  const latest = matches.find((h) => h.query === query && h.idx === idx);
+  const result = semantic || keyword(passages, ws, query);
+  const latest = matches.find(
+    (h) =>
+      h.query === query &&
+      h.idx === idx &&
+      h.article === result.sources[0].article &&
+      h.version === result.sources[0].version,
+  );
   const source = result?.sources[0];
   const status = result?.refuse ? "abstained" : latest?.decision || "pending";
   const dirty = input.trim() !== query;
@@ -60,7 +67,7 @@ function Guest({ tickets, passages }) {
   }, [ws, idx, query, history]);
   useEffect(() => {
     let active = true;
-    rank(passages, ws, query)
+    rank(passages, ws, query, update)
       .then((r) => {
         if (active) display(r);
       })
@@ -207,7 +214,7 @@ function Guest({ tickets, passages }) {
               <button
                 type="submit"
                 className="primary"
-                disabled={!input.trim() || (!dirty && !!result) || error}
+                disabled={!input.trim() || !dirty}
               >
                 <Search />
                 Ask
@@ -215,23 +222,34 @@ function Guest({ tickets, passages }) {
             </div>
           </form>
           <section aria-live="polite">
-            {error ? (
-              <div role="alert" className="alert">
-                MiniLM could not load. Check your connection and WebAssembly
-                support.
-                <button className="outline" onClick={() => location.reload()}>
-                  Retry
-                </button>
+            {result.lexical && (
+              <div className="loading" role="status">
+                {error ? (
+                  <>
+                    MiniLM could not load. Using keyword search.
+                    <button
+                      className="outline"
+                      onClick={() => location.reload()}
+                    >
+                      Retry
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    Keyword search · Loading MiniLM {progress}%
+                    <progress
+                      aria-label="Model download"
+                      max="100"
+                      value={progress}
+                    />
+                  </>
+                )}
               </div>
-            ) : dirty ? (
+            )}
+            {dirty ? (
               <p className="muted">
                 Ask to find the closest policy for this question.
               </p>
-            ) : !result ? (
-              <div className="loading">
-                <LoaderCircle />
-                Searching with MiniLM… The first load downloads about 34 MB.
-              </div>
             ) : result.refuse ? (
               <div className="alert">
                 <ShieldCheck />
@@ -246,10 +264,14 @@ function Guest({ tickets, passages }) {
                     Draft reply
                   </h3>
                   <span className="spacer" />
-                  <span className="modeTag">Extractive</span>
+                  <span className="modeTag">
+                    {result.lexical ? "Keyword · Extractive" : "Extractive"}
+                  </span>
                 </div>
                 <div className="editor">
-                  <p data-testid="answer">{source.body}</p>
+                  <p data-testid={result.lexical ? "keyword-answer" : "answer"}>
+                    {source.body}
+                  </p>
                   <div className="citations">
                     <button onClick={() => open(source)}>
                       <FileText />
@@ -302,7 +324,9 @@ function Guest({ tickets, passages }) {
           <p className="subtitle">
             {dirty
               ? "Ask to update matches."
-              : "Top passages by cosine similarity"}
+              : result.lexical
+                ? "Keyword overlap · preliminary matches"
+                : "Top passages by cosine similarity"}
           </p>
           {!dirty &&
             result?.sources.map((p, i) => (
@@ -339,7 +363,7 @@ function Guest({ tickets, passages }) {
       <footer>
         <span>
           <Cpu />
-          MiniLM · 384 dimensions
+          {result.lexical ? "Keyword search" : "MiniLM · 384 dimensions"}
         </span>
         <span className="spacer" />
         <a href="./licenses.txt">Licenses</a>
@@ -355,7 +379,8 @@ function Guest({ tickets, passages }) {
             approving or rejecting the quote.
           </p>
           <p>
-            MiniLM runs on this device. Low scores and flagged requests withhold
+            Keyword search runs while MiniLM downloads. MiniLM then ranks the
+            passages on this device. Low scores and flagged requests withhold
             the draft. Matches can be wrong. The last 50 decisions stay in this
             tab. This is a simulation with public data, so avoid personal
             information.
@@ -401,7 +426,10 @@ function Guest({ tickets, passages }) {
           </p>
           <strong>{dialog.section}</strong>
           <blockquote>{dialog.body}</blockquote>
-          <small>Cosine similarity {dialog.score.toFixed(3)}</small>
+          <small>
+            {dialog.keyword ? "Keyword overlap" : "Cosine similarity"}{" "}
+            {dialog.score.toFixed(3)}
+          </small>
         </Modal>
       )}
     </div>

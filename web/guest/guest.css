@@ -44,23 +44,24 @@
 .guest .composer,
 .guest .alert,
 .loading {
-  margin-top: 20px;
-}
-.editor p {
-  font-size: 15px;
-  line-height: 1.68;
-}
-.loading {
   display: flex;
-  align-items: center;
   gap: 10px;
-  padding: 20px;
+  align-items: center;
+  justify-content: space-between;
   color: var(--deep);
-  background: #f5f5ff;
-  border-radius: 10px;
+  font-size: 12px;
+  margin-top: 12px;
 }
-.loading svg {
-  animation: spin 1s linear infinite;
+.loading progress {
+  width: 25%;
+  height: 7px;
+  accent-color: var(--brand);
+}
+.loading button {
+  padding: 5px 9px;
+}
+.loading + .composer {
+  margin-top: 10px;
 }
 .guest dialog article {
   padding: 14px 0;

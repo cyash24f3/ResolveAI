@@ -1,5 +1,7 @@
 # ResolveAI
 
+**[Live demo](https://cyash24f3.github.io/ResolveAI/)** · Guest inbox · No login required
+
 ResolveAI helps a support reviewer decide whether a policy answers a customer's question. It retrieves passages from one fictional workspace, quotes the strongest match and lets the reviewer inspect the exact source before making a decision. It never sends mail.
 
 ![Guest inbox with a 14-day return policy, its citation and the three closest Cedar passages](docs/guest.png)
@@ -11,7 +13,7 @@ ResolveAI helps a support reviewer decide whether a policy answers a customer's 
 3. Replace the customer question with “How many days after delivery can I send my unopened purchase back?” and select **Ask**. Try a student discount next. The inbox should withhold that reply.
 4. Approve or reject a supported quote. Open **History**, reload the tab or use **Reset** to clear both workspaces.
 
-The browser edition runs MiniLM on your device using ONNX Runtime Web. A cold visit downloads about 34 MiB of assets, including the model and WebAssembly runtime. Use a current browser with WebAssembly SIMD. If loading fails, the inbox withholds the answer and offers a retry. No API key, login, remote inference or running local server is needed.
+The browser edition runs MiniLM on your device using ONNX Runtime Web. On a cold visit, a small keyword ranker looks for policy terms in the question while the semantic model downloads. A progress bar shows the model transfer. Allow about 20 MiB over a compressed connection and more than a minute on slower networks. A current browser with WebAssembly SIMD and gzip decompression is recommended. If the model fails to load, keyword mode stays available with a retry button. It can miss paraphrases. Decisions are bound to the question, workspace, ticket and cited version. No API key, login, remote inference or running local server is needed.
 
 Both workspaces are public fixtures. The latest question and up to 50 review decisions use tab-scoped session storage. A new independent session starts clean. This simulates review and provides no access control. Use fictional data only.
 
@@ -29,7 +31,7 @@ flowchart LR
   A --> R[Human review]
 ```
 
-The browser [build script](scripts/guest.py) reads a freshly seeded temporary database. It stores one 384-dimensional unit vector per active passage. The [query encoder](web/guest/search.js) checks WordPiece tokens against all 16 indexed texts at startup. Both paths cap input at 256 tokens, mean-pool unpadded hidden states and L2-normalize. The browser filters by workspace before computing cosine similarity and displays the top three. It quotes the first passage above a 0.38 minimum, with extra refusal rules for instruction overrides and unsupported promotions. Scores are similarities, not probabilities.
+The browser [build script](scripts/guest.py) reads a freshly seeded temporary database. It stores one 384-dimensional unit vector per active passage. The [query encoder](web/guest/search.js) checks WordPiece tokens against all 16 indexed texts at startup. Both paths cap input at 256 tokens, mean-pool unpadded hidden states and L2-normalize. The browser filters by workspace before computing cosine similarity and displays the top three. It quotes the first passage at or above 0.38 cosine similarity, with extra refusal rules for instruction overrides and unsupported promotions. Scores are similarities, not probabilities.
 
 The full local edition adds a FastAPI service, SQLite FTS5 indexes, demo roles, document imports, version history, editable drafts and transactional review checks. An import that changes a cited version blocks approval of the stale draft. The local system trusts its demo account selector. Keep it on loopback.
 
@@ -78,7 +80,7 @@ with httpx.Client(base_url="http://127.0.0.1:8012", headers={"X-ResolveAI": "loc
     }).raise_for_status()
 ```
 
-The API health route checks database availability. The static site's relative `health.json` only identifies the published source revision. Test the browser interaction separately.
+The API health route checks database availability. The [static release marker](https://cyash24f3.github.io/ResolveAI/health.json) only identifies the published source revision. Test the browser interaction separately.
 
 ## Tests and benchmark
 
@@ -101,7 +103,7 @@ The [expanded set](evaluation/expanded.jsonl) has **64 synthetic questions** spl
 | SQLite FTS5 | 35/44 | 40/44 | 6/20 | 2/44 | 0/64 |
 | MiniLM | 42/44 | 44/44 | 16/20 | 5/44 | 0/64 |
 
-These measurements describe a tiny English fixture set. Local MiniLM uses a 0.40 cutoff. Four unsupported questions still received replies. The public browser has a different gate and these numbers do not measure it. A close passage can address a different question. Review the citation and any manual edits.
+These measurements describe a tiny English fixture set. Local MiniLM uses a 0.40 cutoff. Four unsupported questions still received replies. The browser edition has a different gate and these numbers do not measure it. Its temporary keyword search scores overlap with a small support vocabulary, weighting headings above body text. It withholds scores below 0.5. A close passage can address a different question. Review the citation and any manual edits.
 
 ## Optional local generation
 
