@@ -3,7 +3,8 @@
 import hashlib
 import shutil
 from pathlib import Path
-from subprocess import run
+from time import sleep
+from urllib.request import urlopen
 
 repo = "sentence-transformers/all-MiniLM-L6-v2"
 rev = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
@@ -32,18 +33,17 @@ for name, digest in files.items():
     if valid(cached, digest):
         shutil.copyfile(cached, temp)
     else:
-        run(
-            [
-                "curl",
-                "-fsSL",
-                "--max-time",
-                "60",
-                "-o",
-                str(temp),
-                f"https://huggingface.co/{repo}/resolve/{rev}/{name}",
-            ],
-            check=True,
-        )
+        for attempt in range(3):
+            try:
+                url = f"https://huggingface.co/{repo}/resolve/{rev}/{name}"
+                with urlopen(url, timeout=90) as response, temp.open("wb") as output:
+                    shutil.copyfileobj(response, output)
+                if valid(temp, digest):
+                    break
+            except OSError:
+                if attempt == 2:
+                    raise SystemExit("Model download failed") from None
+            sleep(2)
     if not valid(temp, digest):
         raise SystemExit("Unexpected model checksum")
     temp.replace(target)

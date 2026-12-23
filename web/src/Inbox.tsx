@@ -58,32 +58,36 @@ export function Topbar({
         </select>
       </label>
       <span className="spacer" />
-      {user.role === "reviewer" && (
+      {!user.public && user.role === "reviewer" && (
         <button className="import" onClick={upload} aria-label="Import policy">
           <Upload /> <span>Import policy</span>
         </button>
       )}
       <span className="local">
         <i />
-        Local demo
+        {user.public ? "Server demo" : "Local demo"}
       </span>
       <div className="divide" />
-      <label className="profile select">
-        <Avatar name={user.name} id={5} />
-        <span>
-          {user.name}
-          <small>{cap(user.role)}</small>
-        </span>
-        <ChevronDown />
-        <select
-          aria-label="Demo role"
-          value={user.role}
-          onChange={(e) => switchTo(user.workspace + "-" + e.target.value)}
-        >
-          <option value="reviewer">Alex Morgan · Reviewer</option>
-          <option value="agent">Sam Rivera · Agent</option>
-        </select>
-      </label>
+      {user.public ? (
+        <span className="guestName">Guest reviewer</span>
+      ) : (
+        <label className="profile select">
+          <Avatar name={user.name} id={5} />
+          <span>
+            {user.name}
+            <small>{cap(user.role)}</small>
+          </span>
+          <ChevronDown />
+          <select
+            aria-label="Demo role"
+            value={user.role}
+            onChange={(e) => switchTo(user.workspace + "-" + e.target.value)}
+          >
+            <option value="reviewer">Alex Morgan · Reviewer</option>
+            <option value="agent">Sam Rivera · Agent</option>
+          </select>
+        </label>
+      )}
     </header>
   );
 }

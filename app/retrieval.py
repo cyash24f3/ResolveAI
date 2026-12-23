@@ -75,6 +75,7 @@ class Encoder:
         import onnxruntime as ort
         from tokenizers import Tokenizer
 
+        ort.disable_telemetry_events()
         self.np = np
         self.tokenizer = Tokenizer.from_file(str(folder / "tokenizer.json"))
         self.tokenizer.no_padding()  # One sequence per call. Exclude padding from mean pooling.
@@ -104,7 +105,8 @@ class Encoder:
 
 
 class Search:
-    def __init__(self, semantic=True):
+    def __init__(self, semantic=True, *, strict=False):
+        self.strict = strict
         self.encoder = None
         folder = Path(os.getenv("MODEL_DIR", "models/minilm"))
         if semantic and (folder / "tokenizer.json").exists():
@@ -122,7 +124,7 @@ class Search:
         if enc:
             try:
                 rows = db.execute(SOURCE + ACTIVE, (ws,)).fetchall()
-                q = enc.embed(query)
+                q = enc._encode(query) if self.strict else enc.embed(query)
                 scores = [
                     {
                         **linked(r),
@@ -134,6 +136,8 @@ class Search:
                 ]
                 return "semantic", sorted(scores, key=lambda r: -r["score"])[:k]
             except Exception:  # noqa: BLE001 - optional native runtime can raise backend-specific errors
+                if self.strict:
+                    raise RuntimeError("Semantic inference unavailable") from None
                 log.warning("Embedding failure. Using FTS5.")
                 self.encoder = None
         terms = sorted(set(re.findall("[a-z0-9]+", query.lower())) - STOP)[:60]

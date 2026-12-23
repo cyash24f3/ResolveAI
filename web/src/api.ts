@@ -1,5 +1,7 @@
 export type Strategy = "extractive" | "grounded" | "validated";
 export type User = {
+  public?: boolean;
+  last_ticket?: number;
   id: string;
   name: string;
   role: string;
@@ -59,6 +61,7 @@ export type Ticket = Summary & {
 };
 
 let identity = "";
+let guest = false;
 export async function api<T>(
   path: string,
   method = "GET",
@@ -73,17 +76,34 @@ export async function api<T>(
     headers,
     body: form ? data : JSON.stringify(data),
   });
-  if (response.status === 401 && path === "session")
-    return login("cedar-reviewer") as Promise<T>;
   const result = await response.json();
+  if (response.status === 401 && path === "session" && method === "GET") {
+    if (result.detail === "Select a local demo user.")
+      return login("cedar-reviewer") as Promise<T>;
+    if (guest)
+      throw Error(
+        "Guest session unavailable. Allow secure cookies and reload.",
+      );
+    guest = true;
+    identity = "";
+    await api("guest", "POST", {});
+    return api<T>("session");
+  }
   if (!response.ok)
     throw Error(
       typeof result.detail === "string"
         ? result.detail
         : "Check the submitted values and try again.",
     );
-  if (path === "session") identity = result.id;
+  if (path === "session") {
+    identity = result.id;
+    guest = !!result.public;
+  }
   return result;
 }
 export const login = (user: string): Promise<User> =>
-  api<User>("session", "POST", { user });
+  api<User>(
+    "session",
+    "POST",
+    guest ? { workspace: user.split("-")[0] } : { user },
+  );

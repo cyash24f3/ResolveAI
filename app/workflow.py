@@ -51,7 +51,7 @@ def ticket(db, ws, tid):
     return result
 
 
-def create_draft(db, user, tid, search, generator, k=3, strategy=None):
+def create_draft(db, user, tid, search, generator, k=3, strategy=None, *, public=False):
     ws = user["workspace"]
     item = ticket(db, ws, tid)
     question = " ".join(m["body"] for m in item["messages"])
@@ -65,10 +65,15 @@ def create_draft(db, user, tid, search, generator, k=3, strategy=None):
         db.execute(
             "UPDATE drafts SET status='superseded' WHERE ticket=? AND status='pending'", (tid,)
         )
+        did = None
+        if public:
+            did = db.execute("SELECT next_draft FROM guest_state").fetchone()[0]
+            db.execute("UPDATE guest_state SET next_draft=next_draft+1, last_ticket=?", (tid,))
         did = db.execute(
-            """INSERT INTO drafts(ticket,author,answer,status,retrieval,generation,reason)
-            VALUES(?,?,?,?,?,?,?)""",
+            """INSERT INTO drafts(id,ticket,author,answer,status,retrieval,generation,reason)
+            VALUES(?,?,?,?,?,?,?,?)""",
             (
+                did,
                 tid,
                 user["id"],
                 answer.answer,
@@ -88,7 +93,7 @@ def create_draft(db, user, tid, search, generator, k=3, strategy=None):
     return get_draft(db, ws, did)
 
 
-def change(db, user, did, revision, answer=None, decision=None, note=""):
+def change(db, user, did, revision, answer=None, decision=None, note="", *, public=False):
     with db:
         db.execute("BEGIN IMMEDIATE")
         draft = get_draft(db, user["workspace"], did)
@@ -100,6 +105,20 @@ def change(db, user, did, revision, answer=None, decision=None, note=""):
             draft["stale"] or not any(r["cited"] for r in draft["sources"])
         ):
             raise HTTPException(409, "Evidence changed. Regenerate before approval.")
+        if public:
+            cited = [r for r in draft["sources"] if r["cited"]]
+            if (
+                draft["stale"]
+                or len(cited) != 1
+                or cited[0]["rank"] != 1
+                or cited[0]["body"] != draft["answer"]
+                or draft["generation"] != "extractive"
+                or draft["retrieval"] != "semantic"
+                or not decision
+                or answer is not None
+            ):
+                raise HTTPException(409, "Invalid or stale evidence.")
+            db.execute("UPDATE guest_state SET last_ticket=?", (draft["ticket"],))
         if decision:
             db.execute(
                 """UPDATE drafts SET status=? WHERE id=? AND status='pending'""", (decision, did)

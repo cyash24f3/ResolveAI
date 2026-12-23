@@ -1,6 +1,8 @@
 # ResolveAI
 
-**[Live demo](https://cyash24f3.github.io/ResolveAI/)** · Guest inbox · No login required
+**[Live browser demo](https://cyash24f3.github.io/ResolveAI/)** · Guest inbox · No login required
+
+**[Full-stack Docker release](docs/PUBLIC-DOCKER.md)** · React, FastAPI, server-side MiniLM, SQLite FTS5 and isolated guest reviews. Use `Dockerfile.public` for deployment.
 
 ResolveAI helps a support reviewer decide whether a policy answers a customer's question. It retrieves passages from one fictional workspace, quotes the strongest match and lets the reviewer inspect the exact source before making a decision. It never sends mail.
 

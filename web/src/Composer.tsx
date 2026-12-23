@@ -107,7 +107,7 @@ export function Composer({
           <div className="editor">
             <textarea
               aria-label="Draft reply"
-              readOnly={!editable}
+              readOnly={user.public || !editable}
               value={text}
               maxLength={4000}
               onChange={(e) => setText(e.target.value)}
@@ -128,7 +128,7 @@ export function Composer({
                   </button>
                 ))}
               <span className="spacer" />
-              {editable && (
+              {!user.public && editable && (
                 <small>
                   <Pencil />
                   Editable
@@ -171,10 +171,12 @@ export function Composer({
               <span>Awaiting reviewer decision</span>
             ) : (
               <>
-                <button onClick={() => setAdd(!add)}>
-                  <MessageSquarePlus />
-                  {add ? "Hide note" : "Add note"}
-                </button>
+                {!user.public && (
+                  <button onClick={() => setAdd(!add)}>
+                    <MessageSquarePlus />
+                    {add ? "Hide note" : "Add note"}
+                  </button>
+                )}
                 <span className="spacer" />
                 <button className="outline" onClick={() => review("rejected")}>
                   <X />

@@ -1057,3 +1057,39 @@ form input {
     display: none;
   }
 }
+
+.guestAsk {
+  margin: 18px 0;
+  padding: 15px;
+  background: #f6f7ff;
+  border: 1px solid #dedffd;
+  border-radius: 12px;
+}
+.guestAsk label,
+.guestName {
+  font-size: 13px;
+  font-weight: 600;
+}
+.guestAsk .row {
+  margin: 8px 0;
+}
+.guestAsk input {
+  min-width: 0;
+  flex: 1;
+  background: white;
+  color: inherit;
+}
+.guestAsk small {
+  line-height: 1.45;
+}
+@media (max-width: 760px) {
+  .guestAsk {
+    padding: 11px;
+  }
+  .guestAsk input {
+    font-size: 16px;
+  }
+  .guestName {
+    font-size: 11px;
+  }
+}

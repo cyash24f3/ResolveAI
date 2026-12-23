@@ -45,6 +45,7 @@ function App() {
     [upload, setUpload] = useState(false),
     [notice, setNotice] = useState("");
   const [mode, setMode] = useState<Strategy>("extractive");
+  const [question, setQuestion] = useState("");
   const center = useRef<HTMLElement>(null);
   async function run(label: string, action: () => Promise<void>) {
     if (busy) return;
@@ -79,7 +80,10 @@ function App() {
       setUser(account);
       setTickets(list);
       setTicket(undefined);
-      await load(same && ticket ? ticket.id : list[0].id, true);
+      await load(
+        same && ticket ? ticket.id : (account.last_ticket ?? list[0].id),
+        true,
+      );
       setPane("ticket");
     });
   }
@@ -179,6 +183,48 @@ function App() {
                   <ChevronDown />
                 </button>
               </div>
+              {user.public && (
+                <form
+                  className="guestAsk"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    run("Searching policies on the server", async () => {
+                      const next = await api<{ ticket: number }>(
+                        "questions",
+                        "POST",
+                        { question },
+                      );
+                      await load(next.ticket);
+                    });
+                  }}
+                >
+                  <label htmlFor="question">
+                    Ask a policy question · {cap(user.workspace)}
+                  </label>
+                  <div className="row">
+                    <input
+                      id="question"
+                      value={question}
+                      onChange={(e) => setQuestion(e.target.value)}
+                      minLength={3}
+                      maxLength={500}
+                      required
+                      placeholder="How long do I have to return an unused item?"
+                    />
+                    <button
+                      type="submit"
+                      className="primary"
+                      disabled={question.trim().length < 3}
+                    >
+                      Ask
+                    </button>
+                  </div>
+                  <small>
+                    Fictional details only. Guest data expires in one hour and
+                    may reset on restart.
+                  </small>
+                </form>
+              )}
               <h1>{ticket.subject}</h1>
               <article>
                 {ticket.messages.map((m, i) => (
@@ -238,7 +284,10 @@ function App() {
               />
               <p className="hint">
                 <ShieldCheck />
-                Reviews are saved locally. No reply is sent.
+                {user.public
+                  ? "Review saved on the server when approved or rejected."
+                  : "Reviews are saved locally."}{" "}
+                No reply is sent.
               </p>
             </main>
             <Evidence
@@ -271,9 +320,13 @@ function App() {
               {draft && draft.revision > 1 ? " · edited" : ""}
             </span>
             <span className="spacer" />
-            <a href="/docs" target="_blank" rel="noreferrer">
-              API docs <ArrowUpRight />
-            </a>
+            {user.public ? (
+              <span>Server · MiniLM</span>
+            ) : (
+              <a href="/docs" target="_blank" rel="noreferrer">
+                API docs <ArrowUpRight />
+              </a>
+            )}
           </footer>
         )}
       </div>

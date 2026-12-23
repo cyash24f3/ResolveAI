@@ -1,0 +1,22 @@
+name: resolveai-public
+services:
+  api:
+    image: ${RESOLVE_IMAGE:-resolveai-public:local}
+    build:
+      context: .
+      dockerfile: Dockerfile.public
+    ports:
+      - "127.0.0.1:${RESOLVE_HOST_PORT:-28018}:8012"
+    volumes:
+      - guests:/data
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,noexec,nosuid
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 384m
+    pids_limit: 96
+    restart: unless-stopped
+volumes:
+  guests: {}
