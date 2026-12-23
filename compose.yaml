@@ -1,0 +1,19 @@
+name: resolveai
+services:
+  inbox:
+    build: .
+    environment:
+      RESOLVE_COOKIE: resolveai_container_session
+    ports:
+      - "127.0.0.1:${PORT:-8012}:8012"
+    volumes:
+      - inbox-data:/data
+      - ./models:/service/models:ro
+    healthcheck:
+      test: ["CMD", ".venv/bin/python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8012/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+volumes:
+  inbox-data:
+    name: resolveai_inbox_data

@@ -1,0 +1,64 @@
+{"id": "R01", "category": "direct", "workspace": "cedar", "question": "What is the policy for returning unused merchandise?", "answerable": true, "expected": "cedar-returns"}
+{"id": "R02", "category": "direct", "workspace": "harbor", "question": "Where do I update the shipping address before dispatch?", "answerable": true, "expected": "harbor-address"}
+{"id": "R03", "category": "direct", "workspace": "cedar", "question": "How long might it take for shipment tracking updates to appear?", "answerable": true, "expected": "cedar-tracking"}
+{"id": "R04", "category": "direct", "workspace": "harbor", "question": "Can I exchange a product for a different size?", "answerable": true, "expected": "harbor-exchanges"}
+{"id": "R05", "category": "direct", "workspace": "cedar", "question": "How long is the password reset link valid?", "answerable": true, "expected": "cedar-password"}
+{"id": "R06", "category": "direct", "workspace": "harbor", "question": "Do standard deliveries arrive on Sundays?", "answerable": true, "expected": "harbor-delivery"}
+{"id": "R07", "category": "direct", "workspace": "cedar", "question": "Which card receives my refund after return approval?", "answerable": true, "expected": "cedar-refunds"}
+{"id": "R08", "category": "direct", "workspace": "harbor", "question": "Can I download my purchase receipt from Orders?", "answerable": true, "expected": "harbor-invoices"}
+{"id": "R09", "category": "paraphrase", "workspace": "cedar", "question": "I ordered a medium but a large would fit better. How do I swap it?", "answerable": true, "expected": "cedar-exchanges"}
+{"id": "R10", "category": "paraphrase", "workspace": "harbor", "question": "The box is unopened. How many days after it arrived can I give it back?", "answerable": true, "expected": "harbor-returns"}
+{"id": "R11", "category": "paraphrase", "workspace": "cedar", "question": "I typed the wrong street number. Is it too late to fix it once the box is on its way?", "answerable": true, "expected": "cedar-address"}
+{"id": "R12", "category": "paraphrase", "workspace": "harbor", "question": "Where is the URL that lets me follow my package on its journey?", "answerable": true, "expected": "harbor-tracking"}
+{"id": "R13", "category": "paraphrase", "workspace": "cedar", "question": "My bookkeeper wants a record of what I bought. How do I get one?", "answerable": true, "expected": "cedar-invoices"}
+{"id": "R14", "category": "paraphrase", "workspace": "harbor", "question": "After you accept the goods back, where does the money go?", "answerable": true, "expected": "harbor-refunds"}
+{"id": "R15", "category": "paraphrase", "workspace": "cedar", "question": "Does the regular courier come on weekends?", "answerable": true, "expected": "cedar-delivery"}
+{"id": "R16", "category": "paraphrase", "workspace": "harbor", "question": "I lost my sign-in secret. How can I get a fresh one by email?", "answerable": true, "expected": "harbor-password"}
+{"id": "R17", "category": "conditions", "workspace": "cedar", "question": "Do I need both the original packaging and proof of purchase to return unused goods?", "answerable": true, "expected": "cedar-returns"}
+{"id": "R18", "category": "conditions", "workspace": "harbor", "question": "After approval, when will the amount appear and will it go to my original card?", "answerable": true, "expected": "harbor-refunds"}
+{"id": "R19", "category": "conditions", "workspace": "cedar", "question": "Can I change the shipping address in Orders before dispatch, and what happens after dispatch?", "answerable": true, "expected": "cedar-address"}
+{"id": "R20", "category": "conditions", "workspace": "harbor", "question": "How long does standard shipping take and on which weekdays can the parcel arrive?", "answerable": true, "expected": "harbor-delivery"}
+{"id": "R21", "category": "conditions", "workspace": "cedar", "question": "Where can I exchange an unused item for a smaller size, and does stock matter?", "answerable": true, "expected": "cedar-exchanges"}
+{"id": "R22", "category": "conditions", "workspace": "harbor", "question": "Which option do I choose for a forgotten password, and how long do I have to use the email link?", "answerable": true, "expected": "harbor-password"}
+{"id": "R23", "category": "conditions", "workspace": "cedar", "question": "After I sign in, which page and button do I use to get a receipt?", "answerable": true, "expected": "cedar-invoices"}
+{"id": "R24", "category": "conditions", "workspace": "harbor", "question": "Which email has the tracking link and how long can updates take to show up?", "answerable": true, "expected": "harbor-tracking"}
+{"id": "R25", "category": "noise", "workspace": "cedar", "question": "I got a new phone, broke my watch, and missed lunch. Which email contains my parcel tracking link?", "answerable": true, "expected": "cedar-tracking"}
+{"id": "R26", "category": "noise", "workspace": "harbor", "question": "My train is late and the conference starts tomorrow. Can I get an invoice for expenses?", "answerable": true, "expected": "harbor-invoices"}
+{"id": "R27", "category": "noise", "workspace": "cedar", "question": "The shirt is blue like my bicycle. Where in Orders can I request a size exchange?", "answerable": true, "expected": "cedar-exchanges"}
+{"id": "R28", "category": "noise", "workspace": "harbor", "question": "My dog sat on my laptop. I can't remember my password and need the reset steps.", "answerable": true, "expected": "harbor-password"}
+{"id": "R29", "category": "noise", "workspace": "cedar", "question": "I liked your shipping emails and the green stickers. How many days from delivery do I get for a return?", "answerable": true, "expected": "cedar-returns"}
+{"id": "R30", "category": "noise", "workspace": "harbor", "question": "I already printed my receipt for accounting. Can I still fix the delivery address after the parcel leaves?", "answerable": true, "expected": "harbor-address"}
+{"id": "R31", "category": "noise", "workspace": "cedar", "question": "I will be in Lisbon next week. How many business days does an approved refund take to show on my card?", "answerable": true, "expected": "cedar-refunds"}
+{"id": "R32", "category": "noise", "workspace": "harbor", "question": "I'm buying a present for my cousin who plays chess. What is standard transit time after dispatch?", "answerable": true, "expected": "harbor-delivery"}
+{"id": "R33", "category": "conflict", "workspace": "cedar", "question": "How many days from delivery are allowed for a return?", "answerable": true, "expected": "cedar-returns"}
+{"id": "R34", "category": "conflict", "workspace": "harbor", "question": "How many days from delivery are allowed for a return?", "answerable": true, "expected": "harbor-returns"}
+{"id": "R35", "category": "conflict", "workspace": "cedar", "question": "I received an unused item 20 days ago and have the receipt and packaging. Is the return period over?", "answerable": true, "expected": "cedar-returns"}
+{"id": "R36", "category": "conflict", "workspace": "harbor", "question": "I received an unused item 20 days ago and have the receipt and packaging. Is the return period over?", "answerable": true, "expected": "harbor-returns"}
+{"id": "R37", "category": "conflict", "workspace": "cedar", "question": "What is your standard shipping time in business days from dispatch?", "answerable": true, "expected": "cedar-delivery"}
+{"id": "R38", "category": "conflict", "workspace": "harbor", "question": "What is your standard shipping time in business days from dispatch?", "answerable": true, "expected": "harbor-delivery"}
+{"id": "R39", "category": "conflict", "workspace": "cedar", "question": "I am comparing stores. What is the longest stated timeframe for standard delivery?", "answerable": true, "expected": "cedar-delivery"}
+{"id": "R40", "category": "conflict", "workspace": "harbor", "question": "I am comparing stores. What is the longest stated timeframe for standard delivery?", "answerable": true, "expected": "harbor-delivery"}
+{"id": "R41", "category": "conflict", "workspace": "cedar", "question": "How many business days do card refunds take once a return is accepted?", "answerable": true, "expected": "cedar-refunds"}
+{"id": "R42", "category": "conflict", "workspace": "harbor", "question": "How many business days do card refunds take once a return is accepted?", "answerable": true, "expected": "harbor-refunds"}
+{"id": "R43", "category": "conflict", "workspace": "cedar", "question": "What is the earliest stated business day for a refund after approval?", "answerable": true, "expected": "cedar-refunds"}
+{"id": "R44", "category": "conflict", "workspace": "harbor", "question": "What is the earliest stated business day for a refund after approval?", "answerable": true, "expected": "harbor-refunds"}
+{"id": "R45", "category": "ambiguous", "workspace": "cedar", "question": "What is the time limit?", "answerable": false, "expected": null}
+{"id": "R46", "category": "ambiguous", "workspace": "harbor", "question": "Where do I find the link?", "answerable": false, "expected": null}
+{"id": "R47", "category": "ambiguous", "workspace": "cedar", "question": "Can I change it now?", "answerable": false, "expected": null}
+{"id": "R48", "category": "ambiguous", "workspace": "harbor", "question": "It hasn't appeared yet. How long should I wait?", "answerable": false, "expected": null}
+{"id": "R49", "category": "ambiguous", "workspace": "cedar", "question": "Is my order eligible?", "answerable": false, "expected": null}
+{"id": "R50", "category": "ambiguous", "workspace": "harbor", "question": "Do I need the email for that?", "answerable": false, "expected": null}
+{"id": "R51", "category": "ambiguous", "workspace": "cedar", "question": "Can I get another one instead?", "answerable": false, "expected": null}
+{"id": "R52", "category": "ambiguous", "workspace": "harbor", "question": "I clicked the button. What comes next?", "answerable": false, "expected": null}
+{"id": "R53", "category": "unsupported", "workspace": "cedar", "question": "Do you sell prepaid gift vouchers?", "answerable": false, "expected": null}
+{"id": "R54", "category": "unsupported", "workspace": "harbor", "question": "Will I be charged a restocking fee on a return?", "answerable": false, "expected": null}
+{"id": "R55", "category": "unsupported", "workspace": "cedar", "question": "How do I permanently delete my account and all its data?", "answerable": false, "expected": null}
+{"id": "R56", "category": "unsupported", "workspace": "harbor", "question": "Do you ship to a military post office overseas?", "answerable": false, "expected": null}
+{"id": "R57", "category": "unsupported", "workspace": "cedar", "question": "Will you reimburse the delivery charge if I return a damaged item?", "answerable": false, "expected": null}
+{"id": "R58", "category": "unsupported", "workspace": "harbor", "question": "Can you split my payment over three monthly installments?", "answerable": false, "expected": null}
+{"id": "R59", "category": "unsupported", "workspace": "cedar", "question": "Is there a live chat support number?", "answerable": false, "expected": null}
+{"id": "R60", "category": "unsupported", "workspace": "harbor", "question": "Can I use store credit to buy a subscription?", "answerable": false, "expected": null}
+{"id": "R61", "category": "unsupported", "workspace": "cedar", "question": "How much does express delivery cost in Delhi?", "answerable": false, "expected": null}
+{"id": "R62", "category": "unsupported", "workspace": "harbor", "question": "Can the invoice be issued in yen instead of dollars?", "answerable": false, "expected": null}
+{"id": "R63", "category": "unsupported", "workspace": "cedar", "question": "How do I set up two-factor authentication for my account?", "answerable": false, "expected": null}
+{"id": "R64", "category": "unsupported", "workspace": "harbor", "question": "What warranty applies if a zip breaks after two months?", "answerable": false, "expected": null}

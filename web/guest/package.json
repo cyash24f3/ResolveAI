@@ -1,0 +1,9 @@
+{
+  "name": "resolveai-guest",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@huggingface/tokenizers": "0.3.0",
+    "onnxruntime-web": "1.23.2"
+  }
+}

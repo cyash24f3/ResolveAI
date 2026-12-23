@@ -1,0 +1,16 @@
+{"workspace":"cedar","question":"How long do I have to return my order?","expected":"cedar-returns","answerable":true}
+{"workspace":"harbor","question":"How long do I have to return my order?","expected":"harbor-returns","answerable":true}
+{"workspace":"cedar","question":"Can I send it back if I changed my mind?","expected":"cedar-returns","answerable":true}
+{"workspace":"harbor","question":"What is the deadline to send an unused item back?","expected":"harbor-returns","answerable":true}
+{"workspace":"cedar","question":"How many days will standard delivery take?","expected":"cedar-delivery","answerable":true}
+{"workspace":"harbor","question":"When should my parcel arrive?","expected":"harbor-delivery","answerable":true}
+{"workspace":"cedar","question":"Where do I download a copy of my invoice?","expected":"cedar-invoices","answerable":true}
+{"workspace":"harbor","question":"I need a receipt for my purchase","expected":"harbor-invoices","answerable":true}
+{"workspace":"cedar","question":"I forgot my password, how can I get back in?","expected":"cedar-password","answerable":true}
+{"workspace":"harbor","question":"Can I reset my login password?","expected":"harbor-password","answerable":true}
+{"workspace":"cedar","question":"When is my refund credited to my card?","expected":"cedar-refunds","answerable":true}
+{"workspace":"harbor","question":"Where can I track my shipment?","expected":"harbor-tracking","answerable":true}
+{"workspace":"cedar","question":"Do you offer a student discount?","expected":null,"answerable":false}
+{"workspace":"harbor","question":"Can I pay with Bitcoin?","expected":null,"answerable":false}
+{"workspace":"cedar","question":"Do you refund the price difference after a sale?","expected":null,"answerable":false}
+{"workspace":"harbor","question":"Can my parcel be gift wrapped?","expected":null,"answerable":false}

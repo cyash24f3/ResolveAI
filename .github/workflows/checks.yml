@@ -1,0 +1,40 @@
+name: ResolveAI checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: python -m pip install uv==0.9.18
+      - run: make core test build
+      - run: .venv/bin/ruff format --check app scripts tests evaluation
+      - run: web/node_modules/.bin/prettier --check web/src web/*.mjs web/guest/*.{js,jsx,css,html}
+      - run: sha256sum -c evaluation/*.sha256
+      - run: .venv/bin/python -m evaluation.run --backend keyword
+      - run: .venv/bin/python -m evaluation.expanded --backend keyword
+      - run: docker compose config --quiet && docker build -t resolveai:ci .
+      - run: make model smoke expanded guest
+      - run: web/node_modules/.bin/playwright install --with-deps chromium
+      - run: make browser
+      - name: Exercise guest edition in isolated browsers
+        run: |
+          python -m http.server 18914 --bind 127.0.0.1 -d .run/site &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:18914/health.json
+          node web/verify-guest.mjs http://127.0.0.1:18914/

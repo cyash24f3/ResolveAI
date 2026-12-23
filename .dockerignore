@@ -1,0 +1,14 @@
+*
+!app/
+!app/*.py
+!app/schema.sql
+!pyproject.toml
+!uv.lock
+!web/
+web/*
+!web/src/
+!web/index.html
+!web/tsconfig.json
+!web/package*.json
+!web/*.mjs
+app/__pycache__
