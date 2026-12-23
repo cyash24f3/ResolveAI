@@ -1,10 +1,12 @@
 # ResolveAI
 
-**[Live Docker app](https://cyash24f3-resolveai.onrender.com/)** · No login required
+**[Live Docker app with persistent guest reviews](https://cyash24f3-resolveai-staging.onrender.com/)** · No login required
 
 Ask the same question in Cedar and Harbor, open a citation, then approve a draft and reload to see the saved review. The server runs MiniLM and stores guest reviews in SQLite.
 
-Render Free sleeps after 15 idle minutes. Allow about a minute to wake up. SQLite data resets on sleep, restart or redeployment.
+The public staging app saves each guest’s SQLite database in Upstash Redis. Reviews survive Render sleep, restarts and redeployments within the original one-hour guest session. Use the same browser to return to your review. Render Free sleeps after 15 idle minutes and can take about a minute to wake up.
+
+The [original Docker deployment](https://cyash24f3-resolveai.onrender.com/) uses temporary storage and resets on sleep, restart or redeployment.
 
 **[Live browser demo](https://cyash24f3.github.io/ResolveAI/)** · Guest inbox · No login required
 

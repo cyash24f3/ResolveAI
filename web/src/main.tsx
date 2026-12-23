@@ -220,8 +220,10 @@ function App() {
                     </button>
                   </div>
                   <small>
-                    Fictional details only. Guest data expires in one hour and
-                    may reset on restart.
+                    Fictional details only.{" "}
+                    {user.persistent
+                      ? "Guest data survives restarts and expires one hour after you start."
+                      : "Guest data expires in one hour and may reset on restart."}
                   </small>
                 </form>
               )}

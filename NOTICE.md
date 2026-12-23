@@ -18,3 +18,5 @@ HTTPX, Uvicorn, python-multipart, NumPy, ONNX Runtime, tokenizers and pypdf
 retain their upstream licenses. SQLite is public domain. Swagger UI includes
 its own Apache license and notices in the local UI build. Optional Ollama and
 Qwen weights are not distributed here. Check their upstream terms before use.
+
+The public server image includes redis-py (MIT) with its upstream license in the Python distribution. Redis Server is used separately in Docker tests and is not bundled in the application image.
