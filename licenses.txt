@@ -4,7 +4,7 @@ NOTICE.md
 The guest build uses sentence-transformers/all-MiniLM-L6-v2 from
 https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2/tree/1110a243fdf4706b3f48f1d95db1a4f5529b4d41
 under Apache License 2.0. The tokenizer and quantized ONNX model are unmodified.
-The deployment renames model_quint8_avx2.onnx to minilm.onnx. The source checkout
+The deployment gzip-compresses model_quint8_avx2.onnx as minilm.bin. The source checkout
 uses scripts/model.py to download both files and check SHA-256 digests.
 The vectors are derived from the fictional policies in app/database.py.
 
