@@ -36,6 +36,8 @@ jobs:
           docker compose -f compose.public.yaml config --quiet
           docker build -f Dockerfile.public -t resolveai-public:local .
           .venv/bin/python scripts/check_public.py
+      - name: Verify Redis recovery after losing the app filesystem
+        run: .venv/bin/python scripts/check_snapshots.py
       - name: Exercise guest edition in isolated browsers
         run: |
           python -m http.server 18914 --bind 127.0.0.1 -d .run/site &

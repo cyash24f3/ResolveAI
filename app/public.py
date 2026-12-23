@@ -1,4 +1,4 @@
-"""One ASGI process, one SQLite file per expiring guest. No local admin endpoints."""
+"""One SQLite database per expiring guest. No local admin endpoints."""
 
 import asyncio
 import hashlib
@@ -9,7 +9,7 @@ import secrets
 import sqlite3
 import threading
 import time
-from contextlib import asynccontextmanager, closing, suppress
+from contextlib import asynccontextmanager, closing, contextmanager, suppress
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -20,7 +20,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import workflow
+from . import snapshots, workflow
 from .database import connect, setup
 from .documents import INDEXES
 from .retrieval import SOURCE, Search, linked
@@ -59,7 +59,8 @@ def digest(value):
 
 
 class Guests:
-    def __init__(self, root):
+    def __init__(self, root, store=None):
+        self.store = store
         self.root = root
         self.lock = threading.Lock()
         self.active = set()
@@ -84,49 +85,65 @@ class Guests:
         token = f"{expires}-{secrets.token_hex(32)}"
         key = digest(token)
         path = self.root / f"guest-{expires}-{key}.sqlite"
-        with self.lock:
-            if sum(1 for _ in self.root.glob("guest-*.sqlite")) >= CAPACITY:
-                raise HTTPException(503, "Guest capacity reached. Try again later.")
-            setup(path)
-            with closing(connect(path)) as db, db:
-                db.execute("UPDATE users SET name='Guest reviewer' WHERE role='reviewer'")
-                db.execute("INSERT INTO sessions VALUES(?,?,?)", (key, "cedar-reviewer", expires))
-                db.execute("CREATE TABLE guest_state (last_ticket INTEGER, next_draft INTEGER)")
-                db.execute(
-                    "INSERT INTO guest_state VALUES (?,?)", (1048, secrets.randbelow(2**50) + 2**50)
-                )
+        with self.database(path, token, create=True) as db, db:
+            db.execute("UPDATE users SET name='Guest reviewer' WHERE role='reviewer'")
+            db.execute("INSERT INTO sessions VALUES(?,?,?)", (key, "cedar-reviewer", expires))
+            db.execute("CREATE TABLE guest_state (last_ticket INTEGER, next_draft INTEGER)")
+            db.execute(
+                "INSERT INTO guest_state VALUES (?,?)", (1048, secrets.randbelow(2**50) + 2**50)
+            )
         response.set_cookie(
             COOKIE, token, secure=True, httponly=True, samesite="strict", max_age=TTL, path="/"
         )
 
-    def open(self, request: Request):
-        path = self.locate(request)
+    def exists(self, path, token):
+        if not path or int(token[:10]) <= time.time():
+            return False
+        return self.store.exists(digest(token)) if self.store else path.is_file()
+
+    @contextmanager
+    def database(self, path, token, *, create=False):
+        if self.store:
+            with self.store.database(token, self.root / "policies.sqlite", create) as db:
+                yield db
+            return
         with self.lock:
-            if not path or not path.is_file():
+            if create:
+                if sum(1 for _ in self.root.glob("guest-*.sqlite")) >= CAPACITY:
+                    raise HTTPException(503, "Guest capacity reached. Try again later.")
+                setup(path)
+            elif not path.is_file():
                 raise HTTPException(401, "Guest session expired. Reload to start again.")
             if path in self.active:
                 raise HTTPException(409, "Guest busy. Retry the request.")
             self.active.add(path)
         try:
             with closing(connect(path)) as db:
-                record = db.execute(
-                    """SELECT u.*,s.expires FROM sessions s JOIN users u ON s.user_id=u.id
-                WHERE token_hash=? AND expires>?""",
-                    (digest(request.cookies[COOKIE]), time.time()),
-                ).fetchone()
-                if not record:
-                    raise HTTPException(401, "Guest session expired. Reload to start again.")
-                user = dict(record)
-                if request.headers.get("x-demo-user", user["id"]) != user["id"]:
-                    raise HTTPException(409, "Workspace changed. Reload the inbox.")
-                yield db, user
+                yield db
         finally:
             with self.lock:
                 self.active.discard(path)
 
+    def open(self, request: Request):
+        path = self.locate(request)
+        if not path or int(request.cookies[COOKIE][:10]) <= time.time():
+            raise HTTPException(401, "Guest session expired. Reload to start again.")
+        with self.database(path, request.cookies[COOKIE]) as db:
+            record = db.execute(
+                """SELECT u.*,s.expires FROM sessions s JOIN users u ON s.user_id=u.id
+            WHERE token_hash=? AND expires>?""",
+                (digest(request.cookies[COOKIE]), time.time()),
+            ).fetchone()
+            if not record:
+                raise HTTPException(401, "Guest session expired. Reload to start again.")
+            user = dict(record)
+            if request.headers.get("x-demo-user", user["id"]) != user["id"]:
+                raise HTTPException(409, "Workspace changed. Reload the inbox.")
+            yield db, user
 
-def build(root, ui=Path("web/dist")):
-    guests = Guests(Path(root))
+
+def build(root, ui=Path("web/dist"), *, store=None):
+    guests = Guests(Path(root), store)
     probe = guests.root / "policies.sqlite"
 
     async def cleanup():
@@ -136,6 +153,11 @@ def build(root, ui=Path("web/dist")):
 
     @asynccontextmanager
     async def lifespan(api):
+        if store:
+            try:
+                await asyncio.to_thread(store.check)
+            except Exception:  # noqa: BLE001 - never emit provider errors or credentials
+                raise RuntimeError("Guest storage verification failed") from None
         setup(probe)
         guests.sweep()
         search = Search(strict=True)
@@ -149,6 +171,8 @@ def build(root, ui=Path("web/dist")):
         try:
             yield
         finally:
+            if store:
+                store.client.close()
             task.cancel()
             with suppress(asyncio.CancelledError):
                 await task
@@ -248,6 +272,7 @@ def build(root, ui=Path("web/dist")):
         return {
             **user,
             "public": True,
+            "persistent": store is not None,
             "retrieval": "semantic",
             "model": enc.name,
             "dimensions": enc.dim,
@@ -259,7 +284,7 @@ def build(root, ui=Path("web/dist")):
     @api.post("/api/guest")
     def issue(payload: Payload, request: Request, response: Response):
         path = guests.locate(request)
-        if path and path.is_file() and int(request.cookies[COOKIE][:10]) > time.time():
+        if guests.exists(path, request.cookies.get(COOKIE, "")):
             raise HTTPException(409, "Use the current guest.")
         guests.create(response)
         return {"created": True}
@@ -364,7 +389,10 @@ def build(root, ui=Path("web/dist")):
 
 if __name__ == "__main__":
     uvicorn.run(
-        build(os.environ.get("RESOLVE_DATA", "/data")),
+        build(
+            os.environ.get("RESOLVE_DATA", "/data"),
+            store=snapshots.configure(os.environ.get("RESOLVE_REDIS_URL"), CAPACITY),
+        ),
         host="0.0.0.0",
         port=int(os.environ.get("PORT", "8012")),
         workers=1,

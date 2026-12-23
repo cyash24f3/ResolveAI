@@ -5,7 +5,12 @@ requires-python = ">=3.12,<3.14"
 dependencies = ["fastapi>=0.115,<0.130", "uvicorn>=0.34,<0.41", "python-multipart>=0.0.20", "pypdf>=6,<7", "httpx>=0.28,<0.29"]
 
 [project.optional-dependencies]
-semantic = ["onnxruntime>=1.20,<2", "tokenizers>=0.21,<0.23", "numpy>=2,<3"]
+semantic = [
+    "onnxruntime>=1.20,<2",
+    "tokenizers>=0.21,<0.23",
+    "numpy>=2,<3",
+    "redis>=7.4.0,<8",
+]
 
 [dependency-groups]
 dev = ["pytest>=8,<10", "ruff>=0.11,<1"]

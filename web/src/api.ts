@@ -1,6 +1,7 @@
 export type Strategy = "extractive" | "grounded" | "validated";
 export type User = {
   public?: boolean;
+  persistent?: boolean;
   last_ticket?: number;
   id: string;
   name: string;
