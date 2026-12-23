@@ -16,10 +16,10 @@ import {
   ShieldCheck,
   Search,
 } from "lucide-react";
-import { Queue } from "../src/Inbox";
+import { Queue } from "./Queue";
 import { Avatar, Modal, states, cap } from "../src/shared";
 import "@fontsource-variable/inter/index.css";
-import "../src/style.css";
+import "./inbox.css";
 import "./guest.css";
 import { rank, resource, keyword } from "./search";
 

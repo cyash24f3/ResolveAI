@@ -1,20 +1,27 @@
 # ResolveAI
 
-**[Live Docker app](https://cyash24f3-resolveai.onrender.com/)** · No login required
+**[Open ResolveAI](https://cyash24f3-resolveai.onrender.com/)** · **[Redis-backed staging](https://cyash24f3-resolveai-staging.onrender.com/)** · **[Browser edition](https://cyash24f3.github.io/ResolveAI/)**
 
-Ask the same question in Cedar and Harbor, open a citation, then approve a draft and reload to see the saved review. The server runs MiniLM and stores guest reviews in SQLite.
+No sign-in is required. Please use fictional details only. Both Docker workspaces serve React, FastAPI, SQLite FTS5 and CPU MiniLM. A free service may take about a minute to wake after 15 minutes of inactivity.
 
-Render Free sleeps after 15 idle minutes. Allow about a minute to wake up. SQLite data resets on sleep, restart or redeployment.
+![ResolveAI with a customer thread, suggested reply and supporting policy](docs/workspace/after-desktop.png)
 
-**[Live browser demo](https://cyash24f3.github.io/ResolveAI/)** · Guest inbox · No login required
+## Try the support workspace
 
-**[Full-stack Docker release](docs/PUBLIC-DOCKER.md)** · React, FastAPI, server-side MiniLM, SQLite FTS5 and isolated guest reviews. Use `Dockerfile.public` for deployment.
+1. Open the return policy in the suggested reply. Check the exact passage, version and highlighted 14-day window.
+2. Select **Compare in Harbor** to see how the other workspace answers the same sample ticket. Harbor’s policy allows 30 days.
+3. Approve or reject a reply, then check **Review history**. Decisions are saved without sending email.
+4. Choose **Try an example** and submit a student discount question. Inspect why the answer was withheld. Similarity measures relevance and cannot establish correctness.
+
+Each guest session lasts up to one hour. Production stores guest data on temporary disk and resets when the service sleeps, restarts or redeploys. [Staging](https://cyash24f3-resolveai-staging.onrender.com/) uses the [separate Redis implementation](https://github.com/cyash24f3/ResolveAI/tree/design/review-workspace) to preserve the guest’s SQLite data through those events within the same session. The two services have independent sessions.
+
+[Workspace screenshots and UI checks](docs/workspace/README.md) · [Docker release guide](docs/PUBLIC-DOCKER.md)
 
 ResolveAI helps a support reviewer decide whether a policy answers a customer's question. It retrieves passages from one fictional workspace, quotes the strongest match and lets the reviewer inspect the exact source before making a decision. It never sends mail.
 
 ![Guest inbox with a 14-day return policy, its citation and the three closest Cedar passages](docs/guest.png)
 
-## Try the guest inbox
+## Try the separate browser edition
 
 1. Open the first ticket and select **Return policy · v1**. Cedar allows returns within 14 days of delivery.
 2. Switch to **Harbor** with the same question. Its window is 30 days.

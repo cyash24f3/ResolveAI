@@ -14,6 +14,10 @@ export default defineConfig({
     {
       name: "offline-api-docs",
       writeBundle() {
+        copyFileSync(
+          "node_modules/@fontsource-variable/source-serif-4/LICENSE",
+          "dist/source-serif-4-license.txt",
+        );
         for (const name of [
           "swagger-ui-bundle.js",
           "swagger-ui.css",
